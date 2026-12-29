@@ -188,7 +188,8 @@ def refresh_matches():
     older = [m for ids in STATE["off"].values() for m in ids]
     # 다시 받을 예전 기록 : 골 위치(v2), 공경 시즌 번호, 명단(lu)이 없는 것. 1대1 명단은 구단 가치 과거 채우기에 씀
     # 경기 목록은 30일만 주지만 경기 번호로 상세는 더 오래 받을 수 있음 (2026-11-24 10.18 경기로 확인)
-    old = lambda r: (r.get("v") != 2 or (r.get("type") in (40, 50) and any("lu" not in p for p in r["p"]))
+    # 한쪽만 온 기록도 다시 받음 : 경기 직후에는 넥슨이 상대 쪽을 빼고 줄 때가 있고, 그대로 두면 전적에서 빠짐 (2026-12-29 19경기 확인)
+    old = lambda r: (r.get("v") != 2 or len(r["p"]) != 2 or (r.get("type") in (40, 50) and any("lu" not in p for p in r["p"]))
                      or (r.get("type") == 50 and any("season" not in p for p in r["p"])))
     stale = [m for m, r in cache.items() if old(r)]
     missing = [m for m in dict.fromkeys(recent + h2h + STATE["queue"] + older) if m not in cache]
